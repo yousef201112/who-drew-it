@@ -2,7 +2,7 @@
  * app.js — منطق واجهة لعبة "مين رسمها؟"
  */
 
-const socket = io();
+const socket = Net.create();
 
 /* ------------------------------ أدوات مساعدة ------------------------------ */
 
@@ -47,6 +47,21 @@ function showScreen(id) {
     el.classList.toggle("active", el.id === `screen-${id}`);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showBoot(text) {
+  const boot = $("boot");
+  if (!boot) return;
+  const t = $("boot-text");
+  if (t) t.textContent = text || "بنحاول نوصل…";
+  boot.classList.remove("done", "hidden");
+}
+
+function hideBoot() {
+  const boot = $("boot");
+  if (!boot) return;
+  boot.classList.add("done");
+  setTimeout(() => boot.classList.add("hidden"), 350);
 }
 
 let toastTimer = null;
@@ -100,6 +115,7 @@ $("btn-create").addEventListener("click", () => {
     return;
   }
   socket.emit("createRoom", { name }, (res) => {
+    hideBoot();
     if (!res || res.error) return toast(res?.error || "حصل خطأ");
     store.playerId = res.playerId;
     store.code = res.code;
@@ -113,11 +129,14 @@ $("btn-join").addEventListener("click", () => {
   const code = $("join-code").value.trim().toUpperCase();
   if (!name) return toast("اكتب اسمك الأول 🙂");
   if (code.length !== 4) return toast("كود الغرفة 4 حروف");
+  showBoot("بندور على الغرفة… 🔎");
   socket.emit("joinRoom", { code, name }, (res) => {
+    hideBoot();
     if (!res || res.error) return toast(res?.error || "حصل خطأ");
     store.playerId = res.playerId;
     store.code = res.code;
     resetLocalRound();
+    toast("دخلت الغرفة 🎉");
   });
 });
 
@@ -266,7 +285,10 @@ function renderLobby(s) {
   $("lobby-code").textContent = s.code;
   $("lobby-count").textContent = s.players.length;
 
-  if (s.qr) $("lobby-qr").src = s.qr;
+  if (s.joinUrl) {
+    const data = qrDataUrl(s.joinUrl, 6);
+    if (data) $("lobby-qr").src = data;
+  }
   $("lobby-url").textContent = s.joinUrl || "";
 
   const list = $("lobby-players");
@@ -486,22 +508,20 @@ socket.on("disconnect", () => {
 });
 
 socket.on("connect_error", () => {
-  const t = document.getElementById("boot-text");
-  if (t) t.textContent = "بنصحّي السيرفر… ممكن ياخد 30 ثانية ☕";
+  hideBoot();
 });
 
 socket.on("connect", () => {
-  const boot = document.getElementById("boot");
-  if (boot) {
-    boot.classList.add("done");
-    setTimeout(() => boot.classList.add("hidden"), 350);
-  }
+  hideBoot();
 
-  // إعادة الاتصال التلقائي بالغرفة
+  // إعادة الاتصال التلقائي بالغرفة (بس لو لسه مش في غرفة)
+  if (socket.role) return;
   const code = store.code;
   const playerId = store.playerId;
   if (code && playerId) {
+    showBoot("بنرجعك للغرفة… ↩️");
     socket.emit("joinRoom", { code, name: store.name, playerId }, (res) => {
+      hideBoot();
       if (res?.error) {
         sessionStorage.removeItem("wdi_code");
         sessionStorage.removeItem("wdi_playerId");
@@ -522,3 +542,6 @@ socket.on("connect", () => {
   // لو داخل من QR وعنده اسم محفوظ، نعبّيه
   if (store.name) $("home-name").value = store.name;
 })();
+
+// شاشة البداية مش محتاجة تقعد — بنخفيها فوراً
+hideBoot();
