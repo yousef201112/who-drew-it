@@ -3,7 +3,7 @@
  * التشغيل: npm run test:engine
  */
 
-const Room = require("../public/js/room.js");
+const Room = require("../js/room.js");
 
 let phases = [];
 Room.setNotifier((room) => {

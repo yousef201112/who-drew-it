@@ -9,7 +9,7 @@ const os = require("os");
 const express = require("express");
 
 const app = express();
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname, { dotfiles: "ignore" }));
 
 app.get("/health", (req, res) => res.type("text").send("ok"));
 

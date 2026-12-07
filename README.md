@@ -59,16 +59,15 @@ npm run test:engine   # اختبار آلي لمحرك اللعبة (بدون ش
 ## هيكل الملفات
 
 ```
-public/
-  index.html
-  css/style.css
-  js/app.js      واجهة اللعبة
-  js/draw.js     محرك الرسم
-  js/room.js     منطق الغرف والنقاط
-  js/net.js      الاتصال P2P (WebRTC)
-  js/qr.js       توليد QR
-server.js        سيرفر ملفات للتجربة المحلية
-test/engine.js   اختبار المحرك
+index.html
+css/style.css
+js/app.js      واجهة اللعبة
+js/draw.js     محرك الرسم
+js/room.js     منطق الغرف والنقاط
+js/net.js      الاتصال P2P (WebRTC)
+js/qr.js       توليد QR
+server.js      سيرفر ملفات للتجربة المحلية
+test/engine.js اختبار المحرك
 ```
 
 ## الترخيص
