@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#100c1b">
+  <meta name="color-scheme" content="dark">
+  <title>مين رسمها؟</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="blobs" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="blob b4"></span>
+  </div>
+
+  <div class="app">
+
+    <!-- الرئيسية -->
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <div class="logo">🎨</div>
+        <h1>مين رسمها؟</h1>
+        <p class="tagline">ارسم كلمتك… وخلّي أصحابك يخمّنوا مين الرسام!</p>
+      </div>
+
+      <div class="card">
+        <label class="label" for="home-name">اسمك</label>
+        <input id="home-name" class="input" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
+        <button id="btn-create" class="btn btn-primary">✨ إنشاء غرفة</button>
+      </div>
+
+      <div class="card">
+        <label class="label" for="join-code">عندك كود غرفة؟</label>
+        <div class="row">
+          <input id="join-code" class="input code-input" maxlength="4" placeholder="ABCD" autocomplete="off">
+          <button id="btn-join" class="btn btn-secondary">دخول</button>
+        </div>
+      </div>
+
+      <button id="btn-howto" class="btn btn-ghost">❓ إزاي نلعب؟</button>
+      <p class="footer-note">2 – 8 لاعبين · كل واحد على موبايله</p>
+    </section>
+
+    <!-- اللوبي -->
+    <section id="screen-lobby" class="screen">
+      <div class="topbar">
+        <span class="phase-chip">اللوبي</span>
+        <span class="room-pill">غرفة <b id="lobby-code">----</b></span>
+      </div>
+
+      <h2 class="screen-title">ادخلوا الغرفة</h2>
+      <div class="qr-wrap"><img id="lobby-qr" alt="QR Code"></div>
+      <div class="join-url" id="lobby-url"></div>
+      <div class="row">
+        <button id="btn-copy" class="btn btn-small">📋 نسخ اللينك</button>
+        <button id="btn-share" class="btn btn-small">📤 مشاركة</button>
+      </div>
+
+      <h3 class="subtitle">اللاعبين (<span id="lobby-count">0</span>/8)</h3>
+      <ul id="lobby-players" class="player-list"></ul>
+
+      <button id="btn-start" class="btn btn-primary btn-wide" disabled>▶️ ابدأ اللعبة</button>
+      <p id="lobby-hint" class="hint">محتاجين لاعبين على الأقل</p>
+    </section>
+
+    <!-- كتابة الكلمة -->
+    <section id="screen-word" class="screen">
+      <div class="topbar">
+        <span class="phase-chip">كلمتك السرية</span>
+        <span class="timer" id="word-timer">00:45</span>
+      </div>
+      <h2 class="screen-title">اكتب الكلمة اللي هترسمها</h2>
+      <p class="hint">خليها سر بينك وبين نفسك 🤫</p>
+      <input id="word-input" class="input big-input" maxlength="24" placeholder="مثال: صاروخ" autocomplete="off">
+      <button id="btn-word" class="btn btn-primary btn-wide">تمام، جاهز ✍️</button>
+    </section>
+
+    <!-- الرسم -->
+    <section id="screen-draw" class="screen">
+      <div class="topbar">
+        <span class="phase-chip">ارسم: <b id="draw-word">---</b></span>
+        <span class="timer" id="draw-timer">01:30</span>
+      </div>
+
+      <div class="canvas-stage" id="stage">
+        <canvas id="pad" width="900" height="600"></canvas>
+        <canvas id="pad-overlay" width="900" height="600"></canvas>
+      </div>
+
+      <div class="tools-panel">
+        <div class="tool-scroll">
+          <button class="tbtn active" data-tool="pen" title="قلم">✏️<span>قلم</span></button>
+          <button class="tbtn" data-tool="marker" title="ماركر">🖍️<span>ماركر</span></button>
+          <button class="tbtn" data-tool="neon" title="نيون">💫<span>نيون</span></button>
+          <button class="tbtn" data-tool="spray" title="رش">💨<span>رش</span></button>
+          <button class="tbtn" data-tool="line" title="خط">📏<span>خط</span></button>
+          <button class="tbtn" data-tool="rect" title="مستطيل">🔲<span>مربع</span></button>
+          <button class="tbtn" data-tool="circle" title="دايرة">⭕<span>دايرة</span></button>
+          <button class="tbtn" data-tool="fill" title="تعبئة">🪣<span>تعبئة</span></button>
+          <button class="tbtn" data-tool="sticker" title="ستيكر">😊<span>ستيكر</span></button>
+          <button class="tbtn" id="tool-eraser" data-tool="eraser" title="ممحاة">🧽<span>مسح</span></button>
+        </div>
+
+        <div class="palette" id="palette">
+          <button class="swatch active" data-color="#2b2b2b" style="--c:#2b2b2b" aria-label="أسود"></button>
+          <button class="swatch" data-color="#e8467c" style="--c:#e8467c" aria-label="وردي"></button>
+          <button class="swatch" data-color="#ff6b35" style="--c:#ff6b35" aria-label="برتقالي"></button>
+          <button class="swatch" data-color="#ffc93c" style="--c:#ffc93c" aria-label="أصفر"></button>
+          <button class="swatch" data-color="#2fd07a" style="--c:#2fd07a" aria-label="أخضر"></button>
+          <button class="swatch" data-color="#20a4f3" style="--c:#20a4f3" aria-label="أزرق"></button>
+          <button class="swatch" data-color="#8b5cf6" style="--c:#8b5cf6" aria-label="بنفسجي"></button>
+          <button class="swatch" data-color="#8b5a2b" style="--c:#8b5a2b" aria-label="بني"></button>
+          <label class="swatch custom" title="لون مخصص">
+            <input id="custom-color" type="color" value="#ff6b35">
+            <span>🎨</span>
+          </label>
+        </div>
+
+        <div class="tool-row">
+          <div class="size-wrap">
+            <span class="size-dot" id="size-dot"></span>
+            <input id="size-range" type="range" min="2" max="36" value="7" aria-label="حجم القلم">
+          </div>
+          <button class="mini" id="btn-undo" title="تراجع">↶</button>
+          <button class="mini" id="btn-redo" title="إعادة">↷</button>
+          <button class="mini" id="btn-mirror" title="رسم متماثل">⇆</button>
+          <button class="mini danger" id="btn-clear" title="مسح الكل">🗑️</button>
+        </div>
+
+        <div id="sticker-bar" class="sticker-bar">
+          <button data-sticker="⭐">⭐</button>
+          <button data-sticker="❤️">❤️</button>
+          <button data-sticker="😀">😀</button>
+          <button data-sticker="🐱">🐱</button>
+          <button data-sticker="🌞">🌞</button>
+          <button data-sticker="🌳">🌳</button>
+          <button data-sticker="🚀">🚀</button>
+          <button data-sticker="🍕">🍕</button>
+          <button data-sticker="🏠">🏠</button>
+          <button data-sticker="⚽">⚽</button>
+        </div>
+      </div>
+
+      <button id="btn-draw-done" class="btn btn-primary btn-wide">خلصت الرسمة ✅</button>
+    </section>
+
+    <!-- انتظار -->
+    <section id="screen-wait" class="screen">
+      <div class="wait-emoji">⏳</div>
+      <h2 id="wait-title" class="screen-title">استنى شوية…</h2>
+      <p id="wait-sub" class="hint"></p>
+      <ul id="wait-progress" class="progress-list"></ul>
+      <div class="spinner"></div>
+    </section>
+
+    <!-- التخمين -->
+    <section id="screen-guess" class="screen">
+      <div class="topbar">
+        <span class="phase-chip">التخمين</span>
+        <span class="timer" id="guess-timer">00:45</span>
+      </div>
+      <h2 class="screen-title">دي ورقة مين؟</h2>
+      <div class="guess-img-wrap"><img id="guess-img" alt="الرسمة"></div>
+      <div id="guess-options" class="guess-options"></div>
+    </section>
+
+    <!-- النتائج -->
+    <section id="screen-results" class="screen">
+      <div class="topbar">
+        <span class="phase-chip">النتائج</span>
+        <span class="room-pill">جولة <b id="results-round">1</b></span>
+      </div>
+
+      <h2 class="screen-title">🏆 الترتيب</h2>
+      <ol id="leaderboard" class="leaderboard"></ol>
+
+      <h3 class="subtitle">مين خمّن مين؟</h3>
+      <ul id="guess-list" class="guess-list"></ul>
+
+      <h3 class="subtitle">كل الرسومات</h3>
+      <div id="results-cards" class="results-cards"></div>
+
+      <div id="results-actions" class="results-actions"></div>
+    </section>
+
+    <!-- شرح اللعبة -->
+    <div id="howto" class="modal hidden">
+      <div class="modal-card">
+        <h2>إزاي نلعب؟ 🎮</h2>
+        <ol>
+          <li>اعمل غرفة وابعت الكود أو الـ QR لأصحابك.</li>
+          <li>كل واحد يكتب كلمة سرية ويرسمها في 90 ثانية.</li>
+          <li>الرسومات تتوزع عشوائياً — محدش ياخد رسمته.</li>
+          <li>كل واحد يخمّن مين صاحب الرسمة اللي معاه.</li>
+          <li>+1 لكل تخمين صح، و+1 للرسام عن كل حد عرفه.</li>
+        </ol>
+        <h3 class="modal-sub">🛠️ أدوات الرسم</h3>
+        <ul class="tool-legend">
+          <li><b>✏️ قلم</b> — خط عادي</li>
+          <li><b>🖍️ ماركر</b> — خط عريض شفاف</li>
+          <li><b>💫 نيون</b> — خط مضيء</li>
+          <li><b>💨 رش</b> — بقع ولون متدرّج</li>
+          <li><b>📏 خط / 🔲 مربع / ⭕ دايرة</b> — أشكال هندسية</li>
+          <li><b>🪣 تعبئة</b> — يملأ المنطقة بلون</li>
+          <li><b>😊 ستيكر</b> — إيموجي جاهز</li>
+          <li><b>🧽 مسح</b> — ممحاة</li>
+          <li><b>🪞 تماثل</b> — يرسم على الجهتين</li>
+          <li><b>↩️ / ↪️</b> — تراجع وإعادة</li>
+        </ul>
+        <button id="btn-close-howto" class="btn btn-primary btn-wide">فهمت!</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <div id="boot" class="boot">
+    <div class="spinner"></div>
+    <p id="boot-text">بنوصّل بالسيرفر…</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/draw.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
