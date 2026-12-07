@@ -97,6 +97,27 @@ function startTicker(endsAt, elId) {
   tickHandle = setInterval(update, 500);
 }
 
+/* ------------------------------ إبقاء الشاشة صاحية ------------------------------ */
+
+let wakeLock = null;
+
+async function keepAwake() {
+  try {
+    if ("wakeLock" in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => {
+        wakeLock = null;
+      });
+    }
+  } catch (e) {
+    /* المتصفح مش بيدعمها — مش مشكلة */
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") keepAwake();
+});
+
 /* ------------------------------ شاشة الرئيسية ------------------------------ */
 
 $("home-name").value = store.name;
@@ -114,6 +135,7 @@ $("btn-create").addEventListener("click", () => {
     $("home-name").focus();
     return;
   }
+  keepAwake();
   socket.emit("createRoom", { name }, (res) => {
     hideBoot();
     if (!res || res.error) return toast(res?.error || "حصل خطأ");
@@ -129,6 +151,7 @@ $("btn-join").addEventListener("click", () => {
   const code = $("join-code").value.trim().toUpperCase();
   if (!name) return toast("اكتب اسمك الأول 🙂");
   if (code.length !== 4) return toast("كود الغرفة 4 حروف");
+  keepAwake();
   showBoot("بندور على الغرفة… 🔎");
   socket.emit("joinRoom", { code, name }, (res) => {
     hideBoot();
@@ -308,8 +331,8 @@ function renderLobby(s) {
   start.disabled = !canStart;
   $("lobby-hint").textContent = s.isHost
     ? s.players.length < 2
-      ? "محتاجين لاعب تاني على الأقل"
-      : `جاهزين! ${s.players.length} لاعبين`
+      ? "محتاجين لاعب تاني على الأقل · سيب الصفحة مفتوحة"
+      : `جاهزين! ${s.players.length} لاعبين · سيب الصفحة مفتوحة`
     : "استنى المضيف يبدأ اللعبة…";
 }
 
